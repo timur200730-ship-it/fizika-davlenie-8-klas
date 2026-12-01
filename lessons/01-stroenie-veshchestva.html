@@ -145,13 +145,13 @@ if(diffusionCanvas){
    p.vx+=(Math.random()-.5)*.16*step;p.vy+=(Math.random()-.5)*.16*step;p.vx*=.995;p.vy*=.995;
    if(scene==='salt')p.vx+=.012*step;
    if(scene==='tea')p.vy+=.008*step;
-   if(scene==='gas')p.vy+=p.kind==='co2'?.018*step:-.018*step;
+   if(scene==='gas')p.vy+=p.kind==='co2'?-.018*step:.018*step;
    const limit=1.65;p.vx=Math.max(-limit,Math.min(limit,p.vx));p.vy=Math.max(-limit,Math.min(limit,p.vy));
    p.x+=p.vx*step;p.y+=p.vy*step;
    if(scene==='air'){if(p.x<5||p.x>dw-5)p.vx*=-1;if(p.y<5||p.y>dh-5)p.vy*=-1}
    if(scene==='tea'){if(p.x<5||p.x>dw-5)p.vx*=-1;if(p.y<5||p.y>dh-5)p.vy*=-1}
    if(scene==='salt'){if(p.x<dw*.18){p.x=dw*.18;p.vx=Math.abs(p.vx)}if(p.x>dw-5)p.vx*=-1;if(p.y<5||p.y>dh-5)p.vy*=-1}
-   if(scene==='gas'){if(p.kind==='main'&&p.y>dh*.48)p.vy=-Math.abs(p.vy);if(p.kind==='co2'&&p.y<dh*.52)p.vy=Math.abs(p.vy);if(p.x<5||p.x>dw-5)p.vx*=-1}
+   if(scene==='gas'){if(p.kind==='main'&&p.y>dh*.9){p.y=dh*.18;p.x=dw*.34+Math.random()*dw*.3}if(p.kind==='co2'&&p.y<dh*.1){p.y=dh*.78;p.x=dw*.38+Math.random()*dw*.24}if(p.x<5||p.x>dw-5)p.vx*=-1}
    p.x=Math.max(4,Math.min(dw-4,p.x));p.y=Math.max(4,Math.min(dh-4,p.y));
   });
  }
