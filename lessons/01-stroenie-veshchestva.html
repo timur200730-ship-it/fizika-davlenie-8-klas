@@ -89,23 +89,31 @@ if(diffusionCanvas){
  const dctx=diffusionCanvas.getContext('2d');
  const toggle=document.getElementById('diffusionToggle'),reset=document.getElementById('diffusionReset'),status=document.getElementById('diffusionStatus');
  const sceneButtons=[...document.querySelectorAll('[data-diffusion-scene]')];
- let dw=0,dh=0,particles=[],running=false,last=0,rafDiff=0,scene='air';
+ let dw=0,dh=0,particles=[],environment=[],waterParticles=[],running=false,last=0,rafDiff=0,scene='air';
  const sceneInfo={
-  air:{title:'Запах в комнате',description:'Молекулы аромата движутся хаотично среди молекул воздуха и постепенно распространяются по комнате.',source:'ФЛАКОН',color:'#54d9e8'},
-  tea:{title:'Чай заваривается',description:'Растворимые вещества выходят из чаинки и распространяются в воде. Перемешивание и потоки жидкости ускоряют перенос.',source:'ЧАЙНЫЙ ПАКЕТИК',color:'#ffbd69'},
+  air:{title:'Запах в комнате',description:'Молекулы аромата движутся хаотично среди постоянно движущихся молекул воздуха и постепенно распространяются по комнате.',source:'ФЛАКОН',color:'#54d9e8'},
+  tea:{title:'Чай заваривается',description:'Чайный пакетик полностью погружён в воду. Растворимые вещества выходят из него и распространяются между движущимися молекулами воды. Все частицы остаются внутри стакана.',source:'ЧАЙНЫЙ ПАКЕТИК',color:'#ffbd69'},
   salt:{title:'Посол продукта',description:'Частицы соли с поверхности постепенно проникают внутрь продукта. В модели показано распространение от поверхности в глубину.',source:'СОЛЬ НА ПОВЕРХНОСТИ',color:'#9fe3a8'},
   gas:{title:'Газообмен в лёгких',description:'Кислород диффундирует из воздуха альвеол в кровь, а углекислый газ — в обратном направлении. Это упрощённая схема.',source:'АЛЬВЕОЛА',color:'#54d9e8'}
  };
+ const rand=(min,max)=>min+Math.random()*(max-min);
+ const teaBounds=()=>({left:dw*.25,right:dw*.75,top:dh*.15,bottom:dh*.9});
  function seedScene(){
-  particles=[];
+  particles=[];environment=[];waterParticles=[];
   const count=scene==='gas'?28:42;
   for(let i=0;i<count;i++){
    let x,y,kind='main';
    if(scene==='air'){x=dw*.09+Math.random()*dw*.09;y=dh*.25+Math.random()*dh*.5}
-   else if(scene==='tea'){x=dw*.45+Math.random()*dw*.1;y=dh*.1+Math.random()*dh*.13}
+   else if(scene==='tea'){const box=teaBounds();x=rand(box.left+dw*.06,box.right-dw*.06);y=rand(box.top+dh*.27,box.top+dh*.39)}
    else if(scene==='salt'){x=dw*.08+Math.random()*dw*.09;y=dh*.12+Math.random()*dh*.76}
    else {x=dw*.34+Math.random()*dw*.3;y=dh*.12+Math.random()*dh*.22;if(i%2){kind='co2';x=dw*.38+Math.random()*dw*.24;y=dh*.72+Math.random()*dh*.16}}
-   particles.push({x,y,vx:(Math.random()-.5)*1.3,vy:(Math.random()-.5)*1.3,kind});
+   particles.push({x,y,vx:rand(-.7,.7),vy:rand(-.7,.7),kind});
+  }
+  const envCount=scene==='air'?115:scene==='tea'?0:80;
+  for(let i=0;i<envCount;i++)environment.push({x:rand(4,dw-4),y:rand(4,dh-4),vx:rand(-.45,.45),vy:rand(-.45,.45)});
+  if(scene==='tea'){
+   const box=teaBounds();
+   for(let i=0;i<85;i++)waterParticles.push({x:rand(box.left+8,box.right-8),y:rand(box.top+dh*.2,box.bottom-8),vx:rand(-.6,.6),vy:rand(-.6,.6)});
   }
  }
  function resizeDiffusion(){
@@ -113,47 +121,72 @@ if(diffusionCanvas){
   dw=r.width;dh=r.height;diffusionCanvas.width=Math.max(1,Math.round(dw*dpr));diffusionCanvas.height=Math.max(1,Math.round(dh*dpr));
   dctx.setTransform(dpr,0,0,dpr,0,0);seedScene();paintDiffusion();
  }
+ function drawDot(p,color,r=2.2,glow=0){
+  dctx.beginPath();dctx.arc(p.x,p.y,r,0,Math.PI*2);dctx.fillStyle=color;
+  if(glow){dctx.shadowColor=color;dctx.shadowBlur=glow}dctx.fill();dctx.shadowBlur=0;
+ }
  function paintDiffusion(){
   dctx.clearRect(0,0,dw,dh);
-  dctx.fillStyle='rgba(168,191,210,.48)';
-  for(let i=0;i<105;i++){const x=((i*73)%997)/997*dw,y=((i*137)%991)/991*dh;dctx.beginPath();dctx.arc(x,y,1.15,0,Math.PI*2);dctx.fill()}
-  if(scene==='air'){
+  if(scene==='tea'){
+   const box=teaBounds(),waterTop=box.top+dh*.17;
+   // Water volume is clipped to the inside of the glass.
+   dctx.save();dctx.beginPath();dctx.moveTo(box.left+3,waterTop);dctx.lineTo(box.right-3,waterTop);dctx.lineTo(box.right-7,box.bottom-5);dctx.lineTo(box.left+7,box.bottom-5);dctx.closePath();dctx.clip();
+   const water=dctx.createLinearGradient(0,waterTop,0,box.bottom);water.addColorStop(0,'rgba(91,190,218,.27)');water.addColorStop(1,'rgba(35,111,157,.42)');dctx.fillStyle=water;dctx.fillRect(box.left,waterTop,dw*.5,box.bottom-waterTop);
+   waterParticles.forEach(p=>drawDot(p,'rgba(206,235,245,.75)',1.7));
+   dctx.restore();
+   // Beaker walls, rim and base.
+   dctx.strokeStyle='rgba(169,235,244,.9)';dctx.lineWidth=3;dctx.lineCap='round';
+   dctx.beginPath();dctx.moveTo(box.left,box.top);dctx.lineTo(box.left+dw*.025,box.bottom-dh*.015);dctx.quadraticCurveTo(dw*.5,box.bottom+dh*.025,box.right-dw*.025,box.bottom-dh*.015);dctx.lineTo(box.right,box.top);dctx.stroke();
+   dctx.lineWidth=2;dctx.beginPath();dctx.ellipse(dw*.5,box.top,dw*.25,dh*.025,0,0,Math.PI*2);dctx.stroke();
+   dctx.strokeStyle='rgba(180,230,240,.5)';dctx.lineWidth=1.5;dctx.beginPath();dctx.moveTo(box.left+4,waterTop);dctx.quadraticCurveTo(dw*.5,waterTop+dh*.015,box.right-4,waterTop);dctx.stroke();
+   // Tea bag hangs fully below the water line.
+   const bagX=dw*.5,bagY=box.top+dh*.27,bagW=dw*.13,bagH=dh*.18;
+   dctx.strokeStyle='rgba(230,220,195,.8)';dctx.lineWidth=1.5;dctx.beginPath();dctx.moveTo(bagX,box.top+dh*.015);dctx.lineTo(bagX,bagY);dctx.stroke();
+   dctx.fillStyle='rgba(184,139,84,.58)';dctx.strokeStyle='rgba(255,215,160,.9)';dctx.lineWidth=1.4;dctx.fillRect(bagX-bagW/2,bagY,bagW,bagH);dctx.strokeRect(bagX-bagW/2,bagY,bagW,bagH);
+   dctx.fillStyle='#ffdfae';dctx.font='10px system-ui';dctx.textAlign='center';dctx.fillText('ЧАЙНЫЙ ПАКЕТИК',dw*.5,box.bottom+dh*.055);dctx.textAlign='start';
+  } else if(scene==='air'){
+   environment.forEach(p=>drawDot(p,'rgba(184,207,225,.62)',1.5));
    dctx.fillStyle='rgba(255,189,105,.13)';dctx.beginPath();dctx.arc(dw*.13,dh*.5,27,0,Math.PI*2);dctx.fill();dctx.strokeStyle='rgba(255,189,105,.8)';dctx.stroke();
    dctx.fillStyle='#ffcf91';dctx.font='10px system-ui';dctx.fillText('ФЛАКОН',8,dh*.5+43);
-  } else if(scene==='tea'){
-   dctx.strokeStyle='rgba(150,225,240,.7)';dctx.lineWidth=3;dctx.beginPath();dctx.moveTo(dw*.43,dh*.08);dctx.lineTo(dw*.43,dh*.28);dctx.lineTo(dw*.57,dh*.28);dctx.lineTo(dw*.57,dh*.08);dctx.stroke();
-   dctx.fillStyle='rgba(255,189,105,.2)';dctx.fillRect(dw*.445,dh*.15,dw*.11,dh*.12);
-   dctx.fillStyle='#ffcf91';dctx.font='10px system-ui';dctx.fillText('ЧАЙНЫЙ ПАКЕТИК',Math.max(5,dw*.33),dh*.38);
   } else if(scene==='salt'){
    dctx.fillStyle='rgba(159,227,168,.12)';dctx.fillRect(0,0,dw*.17,dh);
    dctx.strokeStyle='rgba(159,227,168,.8)';dctx.setLineDash([4,4]);dctx.beginPath();dctx.moveTo(dw*.18,0);dctx.lineTo(dw*.18,dh);dctx.stroke();dctx.setLineDash([]);
    dctx.fillStyle='#b9f1bd';dctx.font='10px system-ui';dctx.fillText('ПОВЕРХНОСТЬ',8,16);
   } else {
-   dctx.fillStyle='rgba(84,217,232,.08)';dctx.fillRect(0,0,dw,dh*.44);
-   dctx.fillStyle='rgba(255,189,105,.07)';dctx.fillRect(0,dh*.56,dw,dh*.44);
+   for(let i=0;i<90;i++){const x=((i*73)%997)/997*dw,y=((i*137)%991)/991*dh;drawDot({x,y},'rgba(168,191,210,.48)',1.15)}
+   dctx.fillStyle='rgba(84,217,232,.08)';dctx.fillRect(0,0,dw,dh*.44);dctx.fillStyle='rgba(255,189,105,.07)';dctx.fillRect(0,dh*.56,dw,dh*.44);
    dctx.strokeStyle='rgba(230,240,255,.65)';dctx.setLineDash([5,4]);dctx.beginPath();dctx.moveTo(0,dh*.5);dctx.lineTo(dw,dh*.5);dctx.stroke();dctx.setLineDash([]);
    dctx.fillStyle='#ccecf2';dctx.font='10px system-ui';dctx.fillText('ВОЗДУХ В АЛЬВЕОЛЕ',8,16);dctx.fillText('КАПИЛЛЯР С КРОВЬЮ',8,dh-10);
   }
-  particles.forEach(p=>{
-   dctx.beginPath();dctx.arc(p.x,p.y,3.2,0,Math.PI*2);
-   dctx.fillStyle=p.kind==='co2'?'#ffbd69':sceneInfo[scene].color;dctx.shadowColor=dctx.fillStyle;dctx.shadowBlur=8;dctx.fill();dctx.shadowBlur=0;
-  });
+  particles.forEach(p=>drawDot(p,p.kind==='co2'?'#ffbd69':sceneInfo[scene].color,3.2,8));
+ }
+ function bounce(p,left,right,top,bottom){
+  if(p.x<left){p.x=left;p.vx=Math.abs(p.vx)}if(p.x>right){p.x=right;p.vx=-Math.abs(p.vx)}
+  if(p.y<top){p.y=top;p.vy=Math.abs(p.vy)}if(p.y>bottom){p.y=bottom;p.vy=-Math.abs(p.vy)}
  }
  function moveParticles(dt){
   const step=Math.min(dt/16,2);
-  particles.forEach(p=>{
+  const jitter=arr=>arr.forEach(p=>{
    p.vx+=(Math.random()-.5)*.16*step;p.vy+=(Math.random()-.5)*.16*step;p.vx*=.995;p.vy*=.995;
-   if(scene==='salt')p.vx+=.012*step;
-   if(scene==='tea')p.vy+=.008*step;
-   if(scene==='gas')p.vy+=p.kind==='co2'?-.018*step:.018*step;
-   const limit=1.65;p.vx=Math.max(-limit,Math.min(limit,p.vx));p.vy=Math.max(-limit,Math.min(limit,p.vy));
+   p.vx=Math.max(-1.3,Math.min(1.3,p.vx));p.vy=Math.max(-1.3,Math.min(1.3,p.vy));
    p.x+=p.vx*step;p.y+=p.vy*step;
-   if(scene==='air'){if(p.x<5||p.x>dw-5)p.vx*=-1;if(p.y<5||p.y>dh-5)p.vy*=-1}
-   if(scene==='tea'){if(p.x<5||p.x>dw-5)p.vx*=-1;if(p.y<5||p.y>dh-5)p.vy*=-1}
-   if(scene==='salt'){if(p.x<dw*.18){p.x=dw*.18;p.vx=Math.abs(p.vx)}if(p.x>dw-5)p.vx*=-1;if(p.y<5||p.y>dh-5)p.vy*=-1}
-   if(scene==='gas'){if(p.kind==='main'&&p.y>dh*.9){p.y=dh*.18;p.x=dw*.34+Math.random()*dw*.3}if(p.kind==='co2'&&p.y<dh*.1){p.y=dh*.78;p.x=dw*.38+Math.random()*dw*.24}if(p.x<5||p.x>dw-5)p.vx*=-1}
-   p.x=Math.max(4,Math.min(dw-4,p.x));p.y=Math.max(4,Math.min(dh-4,p.y));
   });
+  jitter(environment);
+  if(scene==='air'){
+   jitter(particles);particles.forEach(p=>bounce(p,4,dw-4,4,dh-4));environment.forEach(p=>bounce(p,3,dw-3,3,dh-3));
+  } else if(scene==='tea'){
+   const box=teaBounds(),waterTop=box.top+dh*.17;
+   jitter(waterParticles);waterParticles.forEach(p=>bounce(p,box.left+8,box.right-8,waterTop+5,box.bottom-7));
+   jitter(particles);particles.forEach(p=>bounce(p,box.left+10,box.right-10,waterTop+7,box.bottom-9));
+  } else if(scene==='salt'){
+   jitter(particles);particles.forEach(p=>{p.vx+=.012*step;bounce(p,dw*.18, dw-5,5,dh-5)});
+  } else {
+   jitter(particles);particles.forEach(p=>{
+    if(p.kind==='main'&&p.y>dh*.9){p.y=dh*.18;p.x=dw*.34+Math.random()*dw*.3}
+    if(p.kind==='co2'&&p.y<dh*.1){p.y=dh*.78;p.x=dw*.38+Math.random()*dw*.24}
+    bounce(p,4,dw-4,4,dh-4);
+   });
+  }
  }
  function frameDiffusion(t){if(!running)return;const dt=last?t-last:16;last=t;moveParticles(dt);paintDiffusion();rafDiff=requestAnimationFrame(frameDiffusion)}
  function setScene(next){
@@ -166,7 +199,7 @@ if(diffusionCanvas){
   running=false;cancelAnimationFrame(rafDiff);last=0;toggle.textContent='▶ Запустить';status.textContent='Модель готова к запуску';seedScene();paintDiffusion();
  }
  sceneButtons.forEach(b=>b.addEventListener('click',()=>setScene(b.dataset.diffusionScene)));
- toggle.addEventListener('click',()=>{running=!running;if(running){toggle.textContent='Ⅱ Пауза';last=0;rafDiff=requestAnimationFrame(frameDiffusion)}else{toggle.textContent='▶ Продолжить';cancelAnimationFrame(rafDiff)}});
+ toggle.addEventListener('click',()=>{running=!running;if(running){toggle.textContent='Ⅱ Пауза';status.textContent='Частицы движутся';last=0;rafDiff=requestAnimationFrame(frameDiffusion)}else{toggle.textContent='▶ Продолжить';status.textContent='Модель поставлена на паузу';cancelAnimationFrame(rafDiff)}});
  reset.addEventListener('click',()=>{running=false;cancelAnimationFrame(rafDiff);last=0;seedScene();paintDiffusion();toggle.textContent='▶ Запустить';status.textContent='Модель сброшена'});
  resizeDiffusion();window.addEventListener('resize',resizeDiffusion);
 }
