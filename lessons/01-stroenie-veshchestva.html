@@ -31,6 +31,20 @@ footer{padding:30px 0 42px;border-top:1px solid #ffffff18;color:var(--muted);fon
 @media(max-width:720px){.diffusion-stage canvas{height:230px}.diffusion-status{width:100%;margin:0}}
 
 @media(max-width:720px){.lab,.explain-grid{grid-template-columns:1fr}.hero{padding-top:35px}.panel{padding:17px}.sim canvas{height:260px}.sim{min-height:260px}.task{grid-template-columns:1fr}.task .btn{width:100%}}
+.states-lab{border:1px solid #54d9e866;border-radius:22px;background:linear-gradient(145deg,#102b45,#091b30);padding:20px;margin:18px 0 24px;overflow:hidden}
+.states-lab-head h3{font-size:clamp(21px,4vw,27px);line-height:1.2;margin:5px 0 7px}.states-lab-head p{margin:0;color:var(--muted);font-size:14px}
+.states-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0 13px}
+.states-tabs button{min-width:0;border:1px solid var(--line);border-radius:11px;background:#ffffff08;color:var(--ink);padding:10px 6px;font-size:13px;font-weight:700;cursor:pointer}
+.states-tabs button[aria-pressed=true]{border-color:var(--cyan);background:#54d9e822;color:var(--cyan)}
+.states-canvas-wrap{position:relative;border:1px solid #54d9e844;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#163d59,#071629 75%)}
+#statesCanvas{display:block;width:100%;height:280px}
+.states-canvas-label{position:absolute;left:13px;top:11px;font-size:9px;letter-spacing:.1em;color:#c5d9e9;background:#071426a8;padding:5px 7px;border-radius:6px}
+.states-controls{padding:14px 2px 4px}.states-controls label{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.states-controls label strong{color:var(--cyan)}
+#statesSpeed{width:100%;accent-color:var(--cyan);margin:13px 0 7px}
+.states-buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}.states-buttons span{font-size:12px;color:var(--muted)}
+.states-explain{margin-top:13px;padding:13px 14px;border:1px solid #54d9e844;border-radius:12px;background:#54d9e80d;color:#d9e8f4;font-size:14px}
+.states-explain strong{color:var(--cyan)}.states-caveat{margin:11px 2px 0;color:#9eb4c9;font-size:11px;line-height:1.5}
+@media(max-width:620px){.states-lab{padding:14px;border-radius:18px}#statesCanvas{height:245px}.states-tabs{gap:5px}.states-tabs button{font-size:11px;padding:9px 3px}}
 </style>
 </head>
 <body>
@@ -44,6 +58,22 @@ footer{padding:30px 0 42px;border-top:1px solid #ffffff18;color:var(--muted);fon
 <section id="theory"><div class="heading"><div class="eyebrow">01 · РАЗБИРАЕМСЯ</div><h2>Из чего состоит вещество?</h2><p>Вещества состоят из частиц — атомов, молекул или ионов. Частицы очень малы, между ними есть промежутки, и они непрерывно движутся.</p></div>
 <div class="explain-grid"><article class="fact"><h3>Частицы и промежутки</h3><p>Даже плотное на вид тело не является сплошной «монолитной» массой. Между частицами есть пространство. Размеры и расстояния зависят от вещества и его состояния.</p></article><article class="fact"><h3>Непрерывное движение</h3><p>Частицы находятся в постоянном хаотическом движении. При повышении температуры средняя кинетическая энергия их движения обычно возрастает.</p></article><article class="fact"><h3>Взаимодействие</h3><p>Частицы притягиваются на сравнительно больших расстояниях и сильно отталкиваются, когда их пытаются сблизить слишком сильно.</p></article><article class="fact"><h3>Диффузия</h3><p>Взаимное проникновение частиц одного вещества между частицами другого. Диффузия происходит в газах, жидкостях и твёрдых телах, но с разной скоростью.</p></article></div>
 <div class="panel"><div class="eyebrow">ТРИ СОСТОЯНИЯ ВЕЩЕСТВА</div><div class="explain-grid"><div><h3>Твёрдое тело</h3><p class="small">Частицы расположены близко и колеблются около устойчивых положений. Тело сохраняет форму и объём.</p></div><div><h3>Жидкость</h3><p class="small">Частицы близко друг к другу, но могут перемещаться относительно соседей. Жидкость сохраняет объём, но принимает форму сосуда.</p></div><div><h3>Газ</h3><p class="small">Частицы находятся далеко друг от друга по сравнению с их размерами и свободно движутся. Газ заполняет весь доступный объём.</p></div><div><h3>Важно помнить</h3><p class="small">Это упрощённые модели. Реальные вещества сложнее, а строение кристаллических, аморфных и молекулярных тел имеет особенности.</p></div></div></div>
+<div class="states-lab" id="statesLab">
+ <div class="states-lab-head"><div class="eyebrow">ИНТЕРАКТИВНАЯ ЛАБОРАТОРИЯ</div><h3>Три состояния вещества — три модели движения</h3><p>Выбери состояние и наблюдай, как меняются расположение и движение частиц.</p></div>
+ <div class="states-tabs" role="group" aria-label="Выбери состояние вещества">
+  <button type="button" data-state="solid" aria-pressed="true">Твёрдое тело</button>
+  <button type="button" data-state="liquid" aria-pressed="false">Жидкость</button>
+  <button type="button" data-state="gas" aria-pressed="false">Газ</button>
+ </div>
+ <div class="states-canvas-wrap"><canvas id="statesCanvas" role="img" aria-label="Динамическая модель расположения и движения частиц в выбранном состоянии вещества"></canvas><span class="states-canvas-label" id="statesCanvasLabel">ТВЁРДОЕ ТЕЛО · ЧАСТИЦЫ КОЛЕБЛЮТСЯ НА МЕСТЕ</span></div>
+ <div class="states-controls">
+  <label for="statesSpeed"><span>Скорость движения частиц</span><strong id="statesSpeedValue">Средняя</strong></label>
+  <input id="statesSpeed" type="range" min="1" max="5" value="3" step="1">
+  <div class="states-buttons"><button type="button" class="btn alt" id="statesReset">↺ Сбросить модель</button><span id="statesStatus" aria-live="polite">Анимация запущена</span></div>
+ </div>
+ <div class="states-explain" id="statesExplain"><strong>Твёрдое тело.</strong> Частицы расположены близко и колеблются около устойчивых положений. Они не перемещаются свободно по всему телу.</div>
+ <p class="states-caveat">Это условная двумерная модель. Размеры частиц, расстояния между ними и скорость движения не соответствуют реальному масштабу.</p>
+</div>
 <div class="callout"><strong>Главная мысль:</strong> температура связана со средней кинетической энергией хаотического движения частиц. Чем выше температура, тем интенсивнее тепловое движение в рамках рассматриваемой модели.</div>
 </section>
 
@@ -203,6 +233,69 @@ if(diffusionCanvas){
  reset.addEventListener('click',()=>{running=false;cancelAnimationFrame(rafDiff);last=0;seedScene();paintDiffusion();toggle.textContent='▶ Запустить';status.textContent='Модель сброшена'});
  resizeDiffusion();window.addEventListener('resize',resizeDiffusion);
 }
+// Interactive model: solid, liquid and gas particle motion.
+(()=>{
+ const canvas=document.getElementById('statesCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d'),tabs=[...document.querySelectorAll('[data-state]')],speed=document.getElementById('statesSpeed'),speedValue=document.getElementById('statesSpeedValue'),explain=document.getElementById('statesExplain'),label=document.getElementById('statesCanvasLabel'),status=document.getElementById('statesStatus');
+ let w=0,h=0,state='solid',level=3,parts=[],raf=0,last=0;
+ const descriptions={
+  solid:{label:'ТВЁРДОЕ ТЕЛО · КОЛЕБАНИЯ ОКОЛО ПОЛОЖЕНИЙ',html:'<strong>Твёрдое тело.</strong> Частицы расположены близко и колеблются около устойчивых положений. Они не перемещаются свободно по всему телу.'},
+  liquid:{label:'ЖИДКОСТЬ · ЧАСТИЦЫ ПЕРЕМЕЩАЮТСЯ ОТНОСИТЕЛЬНО СОСЕДЕЙ',html:'<strong>Жидкость.</strong> Частицы остаются близко друг к другу, но могут менять соседей и перемещаться по всему объёму жидкости. Сама жидкость принимает форму сосуда.'},
+  gas:{label:'ГАЗ · СВОБОДНОЕ ДВИЖЕНИЕ ПО ВСЕМУ ОБЪЁМУ',html:'<strong>Газ.</strong> Частицы находятся далеко друг от друга по сравнению с их размерами и движутся по всему доступному объёму, сталкиваясь друг с другом и со стенками.'}
+ };
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function bounds(){return state==='liquid'?{l:12,r:w-12,t:h*.48,b:h-16}:{l:12,r:w-12,t:35,b:h-16}}
+ function seed(){
+  parts=[];const cols=8,rows=state==='gas'?5:6;
+  for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+   let x,y;
+   if(state==='solid'){x=w*.17+col*(w*.66/(cols-1));y=h*.2+r*(h*.58/(rows-1))}
+   else if(state==='liquid'){x=w*.16+col*(w*.68/(cols-1))+rand(-8,8);y=h*.53+r*(h*.34/(rows-1))+rand(-6,6)}
+   else{x=rand(w*.08,w*.92);y=rand(h*.13,h*.88)}
+   parts.push({x,y,ox:x,oy:y,vx:rand(-.7,.7),vy:rand(-.7,.7),phase:rand(0,Math.PI*2)});
+  }
+ }
+ function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);w=rect.width;h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);seed();draw()}
+ function draw(){
+  ctx.clearRect(0,0,w,h);
+  if(state==='solid'){
+   ctx.strokeStyle='rgba(84,217,232,.23)';ctx.lineWidth=1.2;
+   for(let r=0;r<6;r++){ctx.beginPath();for(let col=0;col<8;col++){const p=parts[r*8+col];if(!col)ctx.moveTo(p.ox,p.oy);else ctx.lineTo(p.ox,p.oy)}ctx.stroke()}
+   for(let col=0;col<8;col++){ctx.beginPath();for(let r=0;r<6;r++){const p=parts[r*8+col];if(!r)ctx.moveTo(p.ox,p.oy);else ctx.lineTo(p.ox,p.oy)}ctx.stroke()}
+   parts.forEach(p=>{ctx.beginPath();ctx.arc(p.ox,p.oy,3,0,Math.PI*2);ctx.fillStyle='rgba(84,217,232,.2)';ctx.fill()});
+  }else if(state==='liquid'){
+   const b=bounds();ctx.fillStyle='rgba(54,158,197,.12)';ctx.fillRect(b.l,b.t,b.r-b.l,b.b-b.t);
+   ctx.strokeStyle='rgba(150,224,240,.7)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(b.l,b.t-12);ctx.lineTo(b.l,b.b);ctx.lineTo(b.r,b.b);ctx.lineTo(b.r,b.t-12);ctx.stroke();
+   ctx.strokeStyle='rgba(150,224,240,.45)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(b.l+2,b.t);ctx.quadraticCurveTo(w*.5,b.t+7,b.r-2,b.t);ctx.stroke();
+  }else{
+   ctx.strokeStyle='rgba(150,224,240,.42)';ctx.lineWidth=2;ctx.strokeRect(9,31,w-18,h-45);
+  }
+  parts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,state==='gas'?4.1:5,0,Math.PI*2);ctx.fillStyle=state==='gas'?'#ffbd69':'#65e2ec';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0});
+ }
+ function move(dt){
+  const step=Math.min(dt/16,2),factor=.25+level*.24;
+  if(state==='solid'){
+   const amp=.35+level*.42;
+   parts.forEach(p=>{p.x=p.ox+Math.sin(performance.now()/210+p.phase)*amp;p.y=p.oy+Math.cos(performance.now()/235+p.phase)*amp});
+  }else{
+   const b=bounds();
+   parts.forEach(p=>{
+    p.vx+=(Math.random()-.5)*.11*factor*step;p.vy+=(Math.random()-.5)*.11*factor*step;
+    const max=state==='gas'?1.5+level*.42:.65+level*.2;
+    p.vx=Math.max(-max,Math.min(max,p.vx));p.vy=Math.max(-max,Math.min(max,p.vy));
+    p.x+=p.vx*step;p.y+=p.vy*step;
+    if(p.x<b.l+5){p.x=b.l+5;p.vx=Math.abs(p.vx)}if(p.x>b.r-5){p.x=b.r-5;p.vx=-Math.abs(p.vx)}
+    if(p.y<b.t+5){p.y=b.t+5;p.vy=Math.abs(p.vy)}if(p.y>b.b-5){p.y=b.b-5;p.vy=-Math.abs(p.vy)}
+   });
+  }
+ }
+ function frame(t){const dt=last?t-last:16;last=t;move(dt);draw();raf=requestAnimationFrame(frame)}
+ function setState(next){state=next;tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===state)));label.textContent=descriptions[state].label;explain.innerHTML=descriptions[state].html;seed();draw()}
+ tabs.forEach(b=>b.addEventListener('click',()=>setState(b.dataset.state)));
+ speed.addEventListener('input',()=>{level=Number(speed.value);speedValue.textContent=level<2?'Низкая':level<4?'Средняя':'Высокая'});
+ document.getElementById('statesReset').addEventListener('click',()=>{speed.value=3;level=3;speedValue.textContent='Средняя';setState('solid');status.textContent='Модель сброшена'});
+ resize();window.addEventListener('resize',resize);raf=requestAnimationFrame(frame);
+})();
 const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d'),temp=document.getElementById('temp'),tempVal=document.getElementById('tempVal'),modelText=document.getElementById('modelText'),speedText=document.getElementById('speedText');
 let state='solid',particles=[],w=0,h=0,raf=0;
 function resize(){const dpr=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();w=r.width;h=r.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);seed();draw()}
